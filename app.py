@@ -12,6 +12,8 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "memory_on" not in st.session_state:
     st.session_state.memory_on = False
+if "inspector" not in st.session_state:
+    st.session_state.inspector = None
 
 # --- Sidebar: memory toggle + controls ---
 with st.sidebar:
@@ -30,10 +32,24 @@ with st.sidebar:
     else:
         st.error("Memory **OFF** — generic replies, nothing saved")
 
-    st.divider()
+        st.divider()
     if st.button("🔄 Reset conversation"):
         st.session_state.messages = []
         st.rerun()
+
+    # --- Memory Inspector: see what Hindsight has stored ---
+    st.divider()
+    st.markdown("**🧠 Memory Inspector**")
+    if st.button("Load stored memories"):
+        with st.spinner("Reading Hindsight bank…"):
+            st.session_state.inspector = agent.list_stored_memories()
+
+    if st.session_state.inspector is not None:
+        st.caption(
+            f"{len(st.session_state.inspector)} memories in bank `{agent.BANK_ID}`"
+        )
+        for i, text in enumerate(st.session_state.inspector, start=1):
+            st.markdown(f"**{i}.** {text}")
 
     st.caption(f"LLM: `{agent.GROQ_MODEL}`")
     st.caption(f"Memory bank: `{agent.BANK_ID}`")

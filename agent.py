@@ -104,3 +104,40 @@ def answer(user_message: str, memory_enabled: bool) -> tuple[str, str]:
         retain_memory(user_message, reply)
 
     return reply, context
+
+
+def list_stored_memories(limit: int = 30) -> list[str]:
+    """List facts currently stored in the memory bank (for the Memory Inspector)."""
+    try:
+        result = hs.list_memories(bank_id=BANK_ID, limit=limit)
+    except Exception as exc:
+        return [f"(could not load memories: {exc})"]
+
+    # Hindsight may return an object or a list — normalise to a list
+    raw = result
+    for attr in ("memories", "items", "results", "data"):
+        if hasattr(raw, attr):
+            raw = getattr(raw, attr)
+            break
+    if isinstance(raw, dict):
+        for key in ("memories", "items", "results", "data"):
+            if key in raw:
+                raw = raw[key]
+                break
+    if not isinstance(raw, list):
+        return [f"(unexpected response type: {type(result).__name__})"]
+
+    lines: list[str] = []
+    for memory in raw:
+        if isinstance(memory, str):
+            text = memory
+        elif isinstance(memory, dict):
+            text = str(memory.get("text") or memory.get("content") or memory)
+        else:
+            text = str(
+                getattr(memory, "text", None)
+                or getattr(memory, "content", None)
+                or memory
+            )
+        lines.append(text)
+    return lines
