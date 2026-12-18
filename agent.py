@@ -7,12 +7,27 @@ from hindsight_client import Hindsight
 
 load_dotenv()
 
-# --- Config from .env ---
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-HINDSIGHT_API_KEY = os.getenv("HINDSIGHT_API_KEY")
-HINDSIGHT_BASE_URL = os.getenv("HINDSIGHT_BASE_URL", "https://api.hindsight.ai")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-BANK_ID = os.getenv("BANK_ID", "recalldesk-demo")
+load_dotenv()
+
+
+def _config(name: str, default: str = "") -> str:
+    """Read config from .env (local) or Streamlit secrets (cloud)."""
+    value = os.getenv(name)
+    if value:
+        return value
+    try:
+        import streamlit as st
+        return str(st.secrets[name])
+    except Exception:
+        return default
+
+
+# --- Config from .env (local) or Streamlit secrets (cloud) ---
+GROQ_API_KEY = _config("GROQ_API_KEY")
+HINDSIGHT_API_KEY = _config("HINDSIGHT_API_KEY")
+HINDSIGHT_BASE_URL = _config("HINDSIGHT_BASE_URL", "https://api.hindsight.ai")
+GROQ_MODEL = _config("GROQ_MODEL", "openai/gpt-oss-120b")
+BANK_ID = _config("BANK_ID", "recalldesk-demo")
 
 # --- Clients ---
 groq = Groq(api_key=GROQ_API_KEY)
