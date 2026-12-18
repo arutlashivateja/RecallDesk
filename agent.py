@@ -14,10 +14,10 @@ def _config(name: str, default: str = "") -> str:
     """Read config from .env (local) or Streamlit secrets (cloud)."""
     value = os.getenv(name)
     if value:
-        return value
+        return value.strip().strip('"').strip("'")
     try:
         import streamlit as st
-        return str(st.secrets[name])
+        return str(st.secrets[name]).strip().strip('"').strip("'")
     except Exception:
         return default
 
