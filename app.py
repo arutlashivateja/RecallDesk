@@ -51,8 +51,13 @@ with st.sidebar:
         for i, text in enumerate(st.session_state.inspector, start=1):
             st.markdown(f"**{i}.** {text}")
 
-    st.caption(f"LLM: `{agent.GROQ_MODEL}`")
+        st.caption(f"LLM: `{agent.GROQ_MODEL}`")
     st.caption(f"Memory bank: `{agent.BANK_ID}`")
+    st.divider()
+    g = agent.GROQ_API_KEY
+    h = agent.HINDSIGHT_API_KEY
+    st.caption(f"Groq key: {'✅ loaded (' + str(len(g)) + ' chars)' if g else '❌ MISSING'}")
+    st.caption(f"Hindsight key: {'✅ loaded (' + str(len(h)) + ' chars)' if h else '❌ MISSING'}")
 
 # --- Header shows current mode (good for the video) ---
 mode_badge = "🟢 Memory ON" if st.session_state.memory_on else "🔴 Memory OFF"
