@@ -178,4 +178,20 @@ def answer(user_message: str, memory_enabled: bool) -> tuple[str, str]:
                 "content": (
                     "Known memories about this customer:\n"
                     f"{context}\n"
-                    "Use them naturally 
+                    "Use them naturally if they are relevant."
+                ),
+            }
+        )
+    messages.append({"role": "user", "content": user_message})
+
+    response = groq.chat.completions.create(
+        model=GROQ_MODEL,
+        messages=messages,
+        temperature=0.4,
+    )
+    reply = response.choices[0].message.content or ""
+
+    if memory_enabled:
+        retain_memory(user_message, reply)
+
+    return reply, context
