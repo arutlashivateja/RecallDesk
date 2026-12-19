@@ -3,11 +3,44 @@
 import os
 import asyncio
 import concurrent.futures
+
 from dotenv import load_dotenv
 from groq import Groq
 from hindsight_client import Hindsight
 
-import asyncio
+load_dotenv()
+
+
+def _config(name: str, default: str = "") -> str:
+    """Read config from .env (local) or Streamlit secrets (cloud)."""
+    value = os.getenv(name)
+    if value:
+        return value.strip().strip('"').strip("'")
+    try:
+        import streamlit as st
+        return str(st.secrets[name]).strip().strip('"').strip("'")
+    except Exception:
+        return default
+
+
+# --- Config from .env (local) or Streamlit secrets (cloud) ---
+GROQ_API_KEY = _config("GROQ_API_KEY")
+HINDSIGHT_API_KEY = _config("HINDSIGHT_API_KEY")
+HINDSIGHT_BASE_URL = _config("HINDSIGHT_BASE_URL", "https://api.hindsight.ai")
+GROQ_MODEL = _config("GROQ_MODEL", "openai/gpt-oss-120b")
+BANK_ID = _config("BANK_ID", "recalldesk-demo")
+
+# --- Clients ---
+groq = Groq(api_key=GROQ_API_KEY)
+
+SYSTEM_PROMPT = (
+    "You are RecallDesk, a senior customer support agent for a SaaS company. "
+    "You handle billing, payments, and account issues. "
+    "Be concise, professional, and warm. "
+    "If you have memories about the customer, use them naturally — "
+    "mention names, plans, past tickets, and preferences when relevant. "
+    "If you have no memories, answer generically without inventing details."
+)
 
 
 def _hs_call(async_op):
@@ -31,6 +64,25 @@ def _hs_call(async_op):
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(_runner).result()
+
+
+def ensure_bank() -> None:
+    """Create the memory bank if it doesn't exist yet."""
+
+    async def op(client):
+        await client.create_bank(
+            bank_id=BANK_ID,
+            name="RecallDesk Demo",
+            mission=(
+                "Remember every SaaS customer: identity, company, plan, "
+                "past issues, fixes tried, and communication preferences."
+            ),
+        )
+
+    try:
+        _hs_call(op)
+    except Exception:
+        pass  # bank already exists
 
 
 def recall_context(user_message: str) -> str:
@@ -105,3 +157,25 @@ def list_stored_memories(limit: int = 30) -> list[str]:
             )
         lines.append(text)
     return lines
+
+
+def answer(user_message: str, memory_enabled: bool) -> tuple[str, str]:
+    """
+    Generate a reply.
+    memory_enabled=False → pure generic agent (the BEFORE demo)
+    memory_enabled=True  → recall before + retain after (the AFTER demo)
+    Returns (reply, memory_context_used).
+    """
+    context = ""
+    if memory_enabled:
+        context = recall_context(user_message)
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if context:
+        messages.append(
+            {
+                "role": "system",
+                "content": (
+                    "Known memories about this customer:\n"
+                    f"{context}\n"
+                    "Use them naturally 
