@@ -5,6 +5,27 @@ from dotenv import load_dotenv
 from groq import Groq
 from hindsight_client import Hindsight
 
+# --- Fix: hindsight-client sync helpers break on Python 3.14 / Streamlit Cloud
+# ("Event loop is closed"). Run each call on a fresh event loop instead.
+import asyncio
+
+
+def _run_async_fixed(coro):
+    loop = asyncio.new_event_loop()
+    try:
+        return loop.run_until_complete(coro)
+    finally:
+        loop.close()
+
+
+try:
+    import hindsight_client.hindsight_client as _hc_mod
+
+    _hc_mod._run_async = _run_async_fixed
+except Exception:
+    pass
+# --- end fix ---
+
 load_dotenv()
 
 load_dotenv()
