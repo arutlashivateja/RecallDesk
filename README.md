@@ -1,4 +1,4 @@
-\# RecallDesk
+\> RecallDesk
 
 
 
@@ -48,7 +48,7 @@ and the bot replies with a generic checklist, ignoring:
 
 \> Architecture
 
-### Where Hindsight sits in the code
+>> Where Hindsight sits in the code
 
 | Function | Hindsight operation | Purpose |
 |---|---|---|
@@ -60,13 +60,13 @@ Learn more: [What is agent memory?](https://vectorize.io/what-is-agent-memory) �
 [Hindsight](https://github.com/vectorize-io/hindsight) ·
 [Hindsight Cloud](https://hindsight.vectorize.io/)
 
-## Tech stack
+>> Tech stack
 
 - **UI:** Streamlit
 - **LLM:** Groq — `openai/gpt-oss-120b`
 - **Memory:** Hindsight Cloud (`retain` / `recall` / `reflect`)
 
-## Setup
+>> Setup
 
 ```bash
 pip install -r requirements.txt
@@ -75,13 +75,13 @@ python seed_demo.py          # load demo customer memories
 streamlit run app.py         # launch the app
 ```
 
-## Demo script (60 seconds)
+>> Demo script (60 seconds)
 
 1. Memory **OFF** → "Payment failed for my company" → "Same issue again" → both generic
 2. Toggle memory **ON** → "Same issue again" → agent recalls Rajesh, Acme, Razorpay, UPI workaround, email preference
 3. Open the "🧠 Hindsight recalled memories" expander → live proof of recall
 
-## Project structure
+>> Project structure
 
 ```
 RecallDesk/
