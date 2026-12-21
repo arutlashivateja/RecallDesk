@@ -32,7 +32,7 @@ and the bot replies with a generic checklist, ignoring:
 
 
 
-\## Before vs after (with Hindsight memory)
+\> Before vs after (with Hindsight memory)
 
 
 
@@ -46,5 +46,5 @@ and the bot replies with a generic checklist, ignoring:
 
 
 
-\## Architecture
+\> Architecture
 
