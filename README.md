@@ -48,3 +48,48 @@ and the bot replies with a generic checklist, ignoring:
 
 \> Architecture
 
+### Where Hindsight sits in the code
+
+| Function | Hindsight operation | Purpose |
+|---|---|---|
+| `recall_context()` | **recall** | 4-way retrieval (semantic, keyword, graph, temporal) before each reply |
+| `retain_memory()` | **retain** | Extracts facts from each exchange into typed memory |
+| `agent.answer()` | — | Groq (`openai/gpt-oss-120b`) generates the reply with recalled context |
+
+Learn more: [What is agent memory?](https://vectorize.io/what-is-agent-memory) ·
+[Hindsight](https://github.com/vectorize-io/hindsight) ·
+[Hindsight Cloud](https://hindsight.vectorize.io/)
+
+## Tech stack
+
+- **UI:** Streamlit
+- **LLM:** Groq — `openai/gpt-oss-120b`
+- **Memory:** Hindsight Cloud (`retain` / `recall` / `reflect`)
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+# put your keys in .env (see .env.example)
+python seed_demo.py          # load demo customer memories
+streamlit run app.py         # launch the app
+```
+
+## Demo script (60 seconds)
+
+1. Memory **OFF** → "Payment failed for my company" → "Same issue again" → both generic
+2. Toggle memory **ON** → "Same issue again" → agent recalls Rajesh, Acme, Razorpay, UPI workaround, email preference
+3. Open the "🧠 Hindsight recalled memories" expander → live proof of recall
+
+## Project structure
+
+```
+RecallDesk/
+├── app.py            # Streamlit UI + memory toggle
+├── agent.py          # Groq + Hindsight retain/recall/reflect
+├── seed_demo.py      # synthetic customer data seeder
+├── requirements.txt
+├── .env.example      # config template (no secrets)
+└── README.md
+```
+
